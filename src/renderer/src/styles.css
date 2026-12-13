@@ -1,0 +1,380 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family:
+      -apple-system,
+      BlinkMacSystemFont,
+      "SF Pro Display",
+      "Segoe UI Variable Display",
+      "PingFang SC",
+      "Microsoft YaHei UI",
+      system-ui,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ==================== iOS 26 液态玻璃动效与质感控件 ==================== */
+@keyframes iosPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes iosToastIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes iosCheckPop {
+  0% {
+    transform: scale(0.8);
+  }
+  55% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.ios-pop-in {
+  animation: iosPopIn 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes capsuleBodyStaggerIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes widgetMountIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.capsule-spring-drawer {
+  will-change: transform, opacity;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1.18, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.capsule-spring-exit {
+  will-change: transform, opacity;
+  transition:
+    transform 240ms cubic-bezier(0.4, 0, 0.85, 0.6),
+    opacity 180ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+.capsule-handle-transition {
+  will-change: transform, opacity;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.capsule-stagger-1 {
+  animation: capsuleBodyStaggerIn 280ms cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
+}
+
+.capsule-stagger-2 {
+  animation: capsuleBodyStaggerIn 300ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+
+.widget-mount-in {
+  animation: widgetMountIn 280ms cubic-bezier(0.22, 1.12, 0.36, 1) both;
+}
+
+.iconbox-edge-transition {
+  transition:
+    left 260ms cubic-bezier(0.22, 1.08, 0.36, 1),
+    top 260ms cubic-bezier(0.22, 1.08, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1.08, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.iconbox-vertical-label {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+.ios-toast-in {
+  animation: iosToastIn 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.ios-check-pop {
+  animation: iosCheckPop 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ios-press {
+  transition:
+    transform 180ms cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+
+.ios-press:active {
+  transform: scale(0.965);
+}
+
+.ios-specular {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.df-console .ios-specular {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 30px -12px rgba(0, 0, 0, 0.42);
+}
+
+.df-console[data-console-tone="light"] .ios-specular {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 26px -12px rgba(15, 23, 42, 0.14);
+}
+
+.ios-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.28);
+  outline: none;
+  cursor: pointer;
+}
+
+.ios-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 0.5px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.32);
+  transition: transform 160ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ios-slider:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 赛博科技风微距网格纹理 */
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(var(--df-accent-rgb, 0, 240, 255), 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--df-accent-rgb, 0, 240, 255), 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* 温润手账纸细腻横纹质感 */
+.paper-grain-bg {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 23px,
+    rgba(120, 107, 93, 0.07) 24px
+  );
+}
+
+/* 精致细滚动条 */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.48);
+}
+
+/* ==================== 主控制台多风格主题系统 ==================== */
+.df-console {
+  background-color: var(--c-bg, #090d16);
+  color: #f1f5f9;
+}
+
+.df-console-header {
+  background-color: var(--c-header, rgba(15, 23, 42, 0.9));
+}
+
+.df-console[data-console-variant="glass"] {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(129, 140, 248, 0.16), transparent 44%),
+    radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.14), transparent 46%);
+}
+
+.df-console[data-console-variant="cyber"] .df-console-card {
+  border-color: rgba(var(--c-accent-rgb, 0, 240, 255), 0.25);
+}
+
+/* 浅色系控制台（晨雾纯净白 / 温润手账宣纸 / 跟随浅色主题）自动高对比度适配 */
+.df-console[data-console-tone="light"] {
+  color-scheme: light;
+  color: #0f172a;
+}
+
+.df-console[data-console-tone="light"] .df-console-header {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.df-console[data-console-tone="light"] .bg-slate-950,
+.df-console[data-console-tone="light"] .bg-slate-950\/70,
+.df-console[data-console-tone="light"] .bg-slate-950\/60,
+.df-console[data-console-tone="light"] .bg-slate-950\/40 {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+}
+
+.df-console[data-console-tone="light"] .bg-slate-900,
+.df-console[data-console-tone="light"] .bg-slate-900\/85 {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.df-console[data-console-tone="light"] .bg-white\/\[0\.03\],
+.df-console[data-console-tone="light"] .bg-white\/\[0\.04\],
+.df-console[data-console-tone="light"] .bg-white\/\[0\.02\],
+.df-console[data-console-tone="light"] .bg-white\/\[0\.015\] {
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+.df-console[data-console-tone="light"] .bg-white\/5,
+.df-console[data-console-tone="light"] .bg-white\/8,
+.df-console[data-console-tone="light"] .bg-white\/10,
+.df-console[data-console-tone="light"] .bg-white\/12,
+.df-console[data-console-tone="light"] .bg-black\/20,
+.df-console[data-console-tone="light"] .bg-black\/25,
+.df-console[data-console-tone="light"] .bg-black\/30 {
+  background-color: rgba(15, 23, 42, 0.06);
+}
+
+.df-console[data-console-tone="light"] .border-white\/10,
+.df-console[data-console-tone="light"] .border-white\/15,
+.df-console[data-console-tone="light"] .border-white\/8,
+.df-console[data-console-tone="light"] .border-white\/5 {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.df-console[data-console-tone="light"] .text-white:not([data-keep-white="true"]),
+.df-console[data-console-tone="light"] .text-slate-100:not([data-keep-white="true"]),
+.df-console[data-console-tone="light"] .text-slate-200 {
+  color: #0f172a;
+}
+
+.df-console[data-console-tone="light"] .hover\:text-white:hover:not([data-keep-white="true"]) {
+  color: #0f172a;
+}
+
+.df-console[data-console-tone="light"] .hover\:bg-white\/10:hover,
+.df-console[data-console-tone="light"] .hover\:bg-white\/6:hover {
+  background-color: rgba(15, 23, 42, 0.08);
+}
+
+.df-console[data-console-tone="light"] [data-keep-white="true"],
+.df-console[data-console-tone="light"] [data-keep-white="true"] * {
+  color: #ffffff;
+}
+
+.df-console[data-console-tone="light"] .text-slate-300 {
+  color: #334155;
+}
+
+.df-console[data-console-tone="light"] .text-slate-400,
+.df-console[data-console-tone="light"] .text-slate-500 {
+  color: #64748b;
+}
+
+.df-console[data-console-tone="light"] .text-sky-300,
+.df-console[data-console-tone="light"] .text-sky-400 {
+  color: #0369a1;
+}
+
+.df-console[data-console-tone="light"] .text-emerald-300,
+.df-console[data-console-tone="light"] .text-emerald-400 {
+  color: #047857;
+}
+
+.df-console[data-console-tone="light"] .text-rose-300,
+.df-console[data-console-tone="light"] .text-rose-400 {
+  color: #be123c;
+}
+
+.df-console[data-console-tone="light"] .text-amber-300,
+.df-console[data-console-tone="light"] .text-amber-400 {
+  color: #b45309;
+}
+
+.df-console[data-console-tone="light"] .text-violet-200,
+.df-console[data-console-tone="light"] .text-violet-300 {
+  color: #6d28d9;
+}
+
+.df-console[data-console-tone="light"] .text-cyan-300,
+.df-console[data-console-tone="light"] .text-cyan-400,
+.df-console[data-console-tone="light"] .text-teal-400 {
+  color: #0e7490;
+}
+
+.df-console[data-console-tone="light"] .via-slate-900\/40 {
+  --tw-gradient-via: rgba(255, 255, 255, 0.85);
+}
+
+.df-console[data-console-tone="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+}
