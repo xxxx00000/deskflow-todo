@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { addMonths, addWeeks, format, parseISO, subMonths, subWeeks } from 'date-fns'
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, RotateCcw } from 'lucide-react'
 import {
@@ -26,6 +26,18 @@ export const CalendarWidget: React.FC<Props> = ({ widgetId, onStartMove, onStart
   const [mode, setMode] = useState<'week' | 'month'>('month')
   const [anchor, setAnchor] = useState<Date>(() => new Date())
   const [expandedDate, setExpandedDate] = useState<string | null>(null)
+  const gridContainerRef = useRef<HTMLDivElement | null>(null)
+  const [gridHeight, setGridHeight] = useState(0)
+
+  useEffect(() => {
+    const el = gridContainerRef.current
+    if (!el) return
+    const sync = () => setGridHeight(Math.floor(el.clientHeight))
+    sync()
+    const ro = new ResizeObserver(sync)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   const todayStr = toDateStr(new Date())
   const todayAlmanac = useMemo(() => getCalendarDayAlmanac(todayStr), [todayStr])
@@ -49,9 +61,6 @@ export const CalendarWidget: React.FC<Props> = ({ widgetId, onStartMove, onStart
   const handleNext = () => {
     setAnchor((d) => (mode === 'week' ? addWeeks(d, 1) : addMonths(d, 1)))
   }
-
-  const maxVisibleLanes = mode === 'week' ? 4 : 2
-  const maxSinglePerCell = mode === 'week' ? 6 : 2
 
   return (
     <WidgetShell
@@ -165,16 +174,42 @@ export const CalendarWidget: React.FC<Props> = ({ widgetId, onStartMove, onStart
           ))}
         </div>
 
-        {/* 周行网格（含跨多天横条轨道 + 单日格子任务） */}
-        <div className="flex min-h-0 flex-1 flex-col gap-1">
+        {/* 周行网格（含动态自适应跨多天横条轨道 + 单日格子任务） */}
+        <div ref={gridContainerRef} className="flex min-h-0 flex-1 flex-col gap-1">
           {weekLayouts.map((week) => {
-            const visibleSpanning = week.spanningBars.filter((b) => b.lane < maxVisibleLanes)
-            const usedLanes = Math.min(week.laneCount, maxVisibleLanes)
+            const weekCount = Math.max(1, weekLayouts.length)
+            const rowHeight =
+              gridHeight > 0
+                ? Math.floor((gridHeight - (weekCount - 1) * 4) / weekCount)
+                : mode === 'week'
+                  ? 280
+                  : 110
+            const headerH = 22
+            const laneH = 18
+            const hasAnySingle = week.days.some(
+              (d) => (week.singleItemsByDate[d]?.length || 0) > 0
+            )
+            const minBottomForSingle = hasAnySingle ? 20 : 4
+            const allLanesFit = headerH + week.laneCount * laneH + minBottomForSingle <= rowHeight
+            const maxLanesWithOverflowRow = Math.max(
+              1,
+              Math.floor(Math.max(0, rowHeight - headerH - 20) / laneH)
+            )
+            const effectiveMaxLanes = allLanesFit
+              ? week.laneCount
+              : Math.max(mode === 'week' ? 4 : 1, maxLanesWithOverflowRow)
+
+            const visibleSpanning = week.spanningBars.filter((b) => b.lane < effectiveMaxLanes)
+            const hiddenSpanning = week.spanningBars.filter((b) => b.lane >= effectiveMaxLanes)
+            const usedLanes = Math.min(week.laneCount, effectiveMaxLanes)
+
+            const remainingAfterBars = Math.max(0, rowHeight - headerH - usedLanes * laneH - 4)
+            const dynamicMaxSingle = Math.max(0, Math.floor(remainingAfterBars / 19))
 
             return (
               <div
                 key={week.days[0]}
-                className={`relative flex min-h-0 flex-1 flex-col rounded-lg border ${
+                className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border ${
                   isLight
                     ? 'border-slate-900/8 bg-slate-900/[0.02]'
                     : 'border-white/8 bg-white/[0.025]'
@@ -268,8 +303,8 @@ export const CalendarWidget: React.FC<Props> = ({ widgetId, onStartMove, onStart
                 {/* 跨多天任务连续横条层 */}
                 {usedLanes > 0 && (
                   <div
-                    className="relative w-full px-0.5"
-                    style={{ height: `${usedLanes * 19}px` }}
+                    className="relative w-full shrink-0 px-0.5"
+                    style={{ height: `${usedLanes * laneH}px` }}
                   >
                     {visibleSpanning.map((seg) => {
                       const colorInfo = resolveTaskColor(seg.task.color, seg.task.customColorHex)
@@ -283,13 +318,13 @@ export const CalendarWidget: React.FC<Props> = ({ widgetId, onStartMove, onStart
                           type="button"
                           onClick={() => window.deskflow.toggleTask(seg.task.id)}
                           style={{
-                            top: `${seg.lane * 19}px`,
+                            top: `${seg.lane * laneH}px`,
                             left: `calc(${leftPct}% + 2px)`,
                             width: `calc(${widthPct}% - 4px)`,
                             backgroundColor: colorInfo.hex,
                             color: colorInfo.textOnSolid
                           }}
-                          className={`ios-press absolute flex h-[17px] cursor-pointer items-center gap-1 truncate px-1.5 text-left text-[10px] font-medium transition hover:brightness-110 ${
+                          className={`ios-press absolute flex h-[16px] cursor-pointer items-center gap-1 truncate px-1.5 text-left text-[10px] font-medium transition hover:brightness-110 ${
                             seg.continuesBefore ? 'rounded-l-none' : 'rounded-l-md'
                           } ${seg.continuesAfter ? 'rounded-r-none' : 'rounded-r-md'} ${
                             seg.task.completed ? 'line-through opacity-45' : ''
@@ -310,10 +345,17 @@ export const CalendarWidget: React.FC<Props> = ({ widgetId, onStartMove, onStart
                     isLight ? 'divide-slate-900/5' : 'divide-white/5'
                   }`}
                 >
-                  {week.days.map((dateStr) => {
+                  {week.days.map((dateStr, colIdx) => {
                     const items = week.singleItemsByDate[dateStr] || []
-                    const shown = items.slice(0, maxSinglePerCell)
-                    const extraCount = items.length - shown.length
+                    const hiddenSpanForDay = hiddenSpanning.filter(
+                      (b) => colIdx >= b.startCol && colIdx < b.startCol + b.span
+                    ).length
+                    const hasOverflow = hiddenSpanForDay > 0 || items.length > dynamicMaxSingle
+                    const visibleSingleLimit = hasOverflow
+                      ? Math.max(0, dynamicMaxSingle - 1)
+                      : dynamicMaxSingle
+                    const shown = items.slice(0, visibleSingleLimit)
+                    const extraCount = items.length - shown.length + hiddenSpanForDay
 
                     return (
                       <div
@@ -459,22 +501,38 @@ export const CalendarWidget: React.FC<Props> = ({ widgetId, onStartMove, onStart
                         当日暂无排期事项
                       </div>
                     ) : (
-                      dayTasks.map((t) => (
-                        <label
-                          key={t.id}
-                          className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-slate-500/10"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={t.completed}
-                            onChange={() => window.deskflow.toggleTask(t.id)}
-                            className="accent-sky-500"
-                          />
-                          <span className={t.completed ? 'line-through opacity-50' : ''}>
-                            {t.title}
-                          </span>
-                        </label>
-                      ))
+                      dayTasks.map((t) => {
+                        const tColor = resolveTaskColor(t.color, t.customColorHex).hex
+                        const isSpan = Boolean(t.startDate && t.endDate && t.endDate > t.startDate)
+                        return (
+                          <label
+                            key={t.id}
+                            className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-slate-500/10"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={t.completed}
+                              onChange={() => window.deskflow.toggleTask(t.id)}
+                              className="accent-sky-500"
+                            />
+                            <span
+                              style={{ backgroundColor: tColor }}
+                              className="h-2 w-2 shrink-0 rounded-full"
+                            />
+                            <span className={`min-w-0 flex-1 truncate ${t.completed ? 'line-through opacity-50' : ''}`}>
+                              {t.title}
+                            </span>
+                            {isSpan && (
+                              <span
+                                style={{ color: theme.textSecondaryHex }}
+                                className="shrink-0 font-mono text-[10px]"
+                              >
+                                {t.startDate!.slice(5)}~{t.endDate!.slice(5)}
+                              </span>
+                            )}
+                          </label>
+                        )
+                      })
                     )}
                   </div>
                 </>

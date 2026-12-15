@@ -207,10 +207,9 @@ export const WidgetShell: React.FC<WidgetShellProps> = ({
         theme.monoNumbers ? 'tabular-nums' : ''
       }`}
     >
-      {/* 风格化背景质感层（极简/科技网格/手账纸纹） */}
+      {/* 风格化背景质感层（极简/赛博角标/手账纸纹；桌面组件赛博态去网格背景，仅保留边角装饰） */}
       {theme.variant === 'cyber' && (
         <>
-          <div className="cyber-grid-bg pointer-events-none absolute inset-0 opacity-75" />
           <span
             style={{ borderColor: theme.accentHex }}
             className="pointer-events-none absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2"
